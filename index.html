@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveEasy - Car Rental</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            light: '#4f46e5',
+                            dark: '#6366f1',
+                        },
+                        dark: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .car-card:hover .car-image {
+            transform: scale(1.05);
+        }
+        .car-image {
+            transition: transform 0.3s ease;
+        }
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #6366f1;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #6366f1;
+        }
+        .dashboard-nav-item.active {
+            background-color: rgba(99, 102, 241, 0.2);
+            border-left: 4px solid #6366f1;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-dark-900 text-gray-800 dark:text-gray-200 min-h-screen transition-colors duration-300">
+    <!-- Theme Toggle -->
+    <div class="fixed top-4 right-4 z-50">
+        <div class="relative inline-block w-12 mr-2 align-middle select-none">
+            <input type="checkbox" id="toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+            <label for="toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+        </div>
+        <span class="text-sm font-medium"><i class="fas fa-moon"></i></span>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-dark-800 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i class="fas fa-car text-primary-light dark:text-primary-dark text-2xl mr-2"></i>
+                        <span class="text-xl font-bold text-primary-light dark:text-primary-dark">DriveEasy</span>
+                    </div>
+                    <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                        <a href="#" class="border-primary-light dark:border-primary-dark text-gray-900 dark:text-white inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium" id="user-tab">
+                            User
+                        </a>
+                        <a href="#" class="border-transparent text-gray-500 dark:text-gray-400 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-300 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium" id="admin-tab">
+                            Admin
+                        </a>
+                    </div>
+                </div>
+                <div class="hidden sm:ml-6 sm:flex sm:items-center">
+                    <button class="bg-primary-light dark:bg-primary-dark text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 dark:hover:bg-indigo-600 transition-colors">
+                        Sign In
+                    </button>
+                </div>
+                <div class="-mr-2 flex items-center sm:hidden">
+                    <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none" id="mobile-menu-button">
+                        <span class="sr-only">Open main menu</span>
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile menu -->
+        <div class="hidden sm:hidden" id="mobile-menu">
+            <div class="pt-2 pb-3 space-y-1">
+                <a href="#" class="bg-primary-light dark:bg-primary-dark text-white block pl-3 pr-4 py-2 border-l-4 border-primary-light dark:border-primary-dark text-base font-medium" id="mobile-user-tab">User</a>
+                <a href="#" class="border-transparent text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium" id="mobile-admin-tab">Admin</a>
+                <div class="mt-4 pl-3">
+                    <button class="bg-primary-light dark:bg-primary-dark text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 dark:hover:bg-indigo-600 transition-colors">
+                        Sign In
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <!-- User Dashboard (Default View) -->
+        <div id="user-dashboard" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Hero Section -->
+            <div class="bg-gradient-to-r from-primary-light to-indigo-600 dark:from-dark-800 dark:to-dark-900 rounded-xl shadow-lg p-8 mb-8 text-white">
+                <div class="flex flex-col md:flex-row items-center">
+                    <div class="md:w-1/2 mb-6 md:mb-0">
+                        <h1 class="text-3xl md:text-4xl font-bold mb-4">Find Your Perfect Ride</h1>
+                        <p class="text-lg mb-6">Choose from our wide selection of vehicles for your next adventure</p>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <div class="relative flex-grow">
+                                <select class="block appearance-none w-full bg-white dark:bg-dark-700 text-gray-800 dark:text-white py-3 px-4 pr-8 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-light">
+                                    <option>Select Car Type</option>
+                                    <option>Sedan</option>
+                                    <option>SUV</option>
+                                    <option>Luxury</option>
+                                    <option>Sports</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700 dark:text-gray-300">
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                            <button class="bg-white dark:bg-dark-700 text-primary-light dark:text-primary-dark font-semibold py-3 px-6 rounded-lg shadow-sm hover:bg-gray-100 dark:hover:bg-dark-600 transition-colors">
+                                Search Cars
+                            </button>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 flex justify-center">
+                        <img src="https://images.unsplash.com/photo-1494972308805-463bc619d34e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1473&q=80" alt="Car" class="rounded-lg shadow-xl max-h-64">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="bg-white dark:bg-dark-800 rounded-lg shadow-md p-6 mb-8">
+                <h2 class="text-xl font-semibold mb-4">Filter Options</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Price Range</label>
+                        <select class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-dark-700 shadow-sm focus:border-primary-light focus:ring-primary-light text-sm">
+                            <option>Any</option>
+                            <option>$0 - $50/day</option>
+                            <option>$50 - $100/day</option>
+                            <option>$100+/day</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Transmission</label>
+                        <select class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-dark-700 shadow-sm focus:border-primary-light focus:ring-primary-light text-sm">
+                            <option>Any</option>
+                            <option>Automatic</option>
+                            <option>Manual</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Seats</label>
+                        <select class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-dark-700 shadow-sm focus:border-primary-light focus:ring-primary-light text-sm">
+                            <option>Any</option>
+                            <option>2</option>
+                            <option>4</option>
+                            <option>5+</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Fuel Type</label>
+                        <select class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-dark-700 shadow-sm focus:border-primary-light focus:ring-primary-light text-sm">
+                            <option>Any</option>
+                            <option>Petrol</option>
+                            <option>Diesel</option>
+                            <option>Electric</option>
+                            <option>Hybrid</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Available Cars -->
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold mb-6">Available Cars</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Car Card 1 -->
+                    <div class="car-card bg-white dark:bg-dark-800 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Tesla Model S" class="w-full h-full object-cover car-image">
+                            <div class="absolute top-2 right-2 bg-primary-light dark:bg-primary-dark text-white text-xs font-bold px-2 py-1 rounded-full">
+                                Popular
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-lg font-bold">Tesla Model S</h3>
+                                    <p class="text-gray-500 dark:text-gray-400 text-sm">Luxury Electric</p>
+                                </div>
+                                <div class="text-primary-light dark:text-primary-dark font-bold">$129/day</div>
+                            </div>
+                            <div class="mt-4 flex items-center text-sm text-gray-500 dark:text-gray-400">
+                                <div class="flex items-center mr-4">
+                                    <i class="fas fa-user-friends mr-1"></i>
+                                    <span>5</span>
+                                </div>
+                                <div class="flex items-center mr-4">
+                                    <i class="fas fa-gas-pump mr-1"></i>
+                                    <span>Electric</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fas fa-tachometer-alt mr-1"></i>
+                                    <span>Auto</span>
+                                </div>
+                            </div>
+                            <button class="mt-4 w-full bg-primary-light dark:bg-primary-dark text-white py-2 rounded-md hover:bg-indigo-700 dark:hover:bg-indigo-600 transition-colors">
+                                Rent Now
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Car Card 2 -->
+                    <div class="car-card bg-white dark:bg-dark-800 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Range Rover" class="w-full h-full object-cover car-image">
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-lg font-bold">Range Rover Sport</h3>
+                                    <p class="text-gray-500 dark:text-gray-400 text-sm">Premium SUV</p>
+                                </div>
+                                <div class="text-primary-light dark:text-primary-dark font-bold">$149/day</div>
+                            </div>
+                            <div class="mt-4 flex items-center text-sm text-gray-500 dark:text-gray-400">
+                                <div class="flex items-center mr-4">
+                                    <i class="fas fa-user-friends mr-1"></i>
+                                    <span>5</span>
+                                </div>
+                                <div class="flex items-center mr-4">
+                                    <i class="fas fa-gas-pump mr-1"></i>
+                                    <span>Diesel</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fas fa-tachometer-alt mr-1"></i>
+                                    <span>Auto</span>
+                                </div>
+                            </div>
+                            <button class="mt-4 w-full bg-primary-light dark:bg-primary-dark text-white py-2 rounded-md hover:bg-indigo-700 dark:hover:bg-indigo-600 transition-colors">
+                                Rent Now
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Car Card 3 -->
+                    <div class="car-card bg-white dark:bg-dark-800 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1542362567-b07e54358753?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Toyota Camry" class="w-full h-full object-cover car-image">
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-lg font-bold">Toyota Camry</h3>
+                                    <p class="text-gray-500 dark:text-gray-400 text-sm">Midsize Sedan</p>
+                                </div>
+                                <div class="text-primary-light dark:text-primary-dark font-bold">$59/day</div>
+                            </div>
+                            <div class="mt-4 flex items-center text-sm text-gray-500 dark:text-gray-400">
+                                <div class="flex items-center mr-4">
+                                    <i class="fas fa-user-friends mr-1"></i>
+                                    <span>5</span>
+                                </div>
+                                <div class="flex items-center mr-4">
+                                    <i class="fas fa-gas-pump mr-1"></i>
+                                    <span>Petrol</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fas fa-tachometer-alt mr-1"></i>
+                                    <span>Auto</span>
+                                </div>
+                            </div>
+                            <button class="mt-4 w-full bg-primary-light dark:bg-primary-dark text-white py-2 rounded-md hover:bg-indigo-700 dark:hover:bg-indigo-600 transition-colors">
+                                Rent Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How It Works -->
+            <div class="bg-white dark:bg-dark-800 rounded-lg shadow-md p-6 mb-8">
+                <h2 class="text-2xl font-bold mb-6">How It Works</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center">
+                        <div class="bg-primary-light dark:bg-primary-dark text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-search text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2">1. Choose Your Car</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Browse our wide selection of vehicles and find the perfect one for your needs.</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="bg-primary-light dark:bg-primary-dark text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-calendar-check text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2">2. Book Online</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Select your dates and complete the booking process in just a few clicks.</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="bg-primary-light dark:bg-primary-dark text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-car text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2">3. Pick Up & Drive</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Collect your car at the designated location and enjoy your journey.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard (Hidden by Default) -->
+        <div id="admin-dashboard" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 hidden">
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Sidebar -->
+                <div class="w-full md:w-64 bg-white dark:bg-dark-800 rounded-lg shadow-md p-4 h-fit">
+                    <div class="mb-6">
+                        <h2 class="text-xl font-bold text-primary-light dark:text-primary-dark">Admin Panel</h2>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Welcome back, Admin</p>
+                    </div>
+                    <nav class="space-y-1">
+                        <a href="#" class="dashboard-nav-item active block px-4 py-2 text-sm font-medium rounded-md text-gray-900 dark:text-white">
+                            <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
+                        </a>
+                        <a href="#" class="dashboard-nav-item block px-4 py-2 text-sm font-medium rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+                            <i class="fas fa-car mr-2"></i> Cars
+                        </a>
+                        <a href="#" class="dashboard-nav-item block px-4 py-2 text-sm font-medium rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+                            <i class="fas fa-users mr-2"></i> Customers
+                        </a>
+                        <a href="#" class="dashboard-nav-item block px-4 py-2 text-sm font-medium rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+                            <i class="fas fa-file-invoice-dollar mr-2"></i> Bookings
+                        </a>
+                        <a href="#" class="dashboard-nav-item block px-4 py-2 text-sm font-medium rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+                            <i class="fas fa-chart-line mr-2"></i> Reports
+                        </a>
+                        <a href="#" class="dashboard-nav-item block px-4 py-2 text-sm font-medium rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+                            <i class="fas fa-cog mr-2"></i> Settings
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Main Content -->
+                <div class="flex-1">
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-white dark:bg-dark-800 rounded-lg shadow-md p-4">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-indigo-100 dark:bg-indigo-900 text-primary-light dark:text-primary-dark mr-4">
+                                    <i class="fas fa-car text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Total Cars</p>
+                                    <h3 class="text-2xl font-bold">42</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-dark-800 rounded-lg shadow-md p-4">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-400 mr-4">
+                                    <i class="fas fa-check-circle text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Available</p>
+                                    <h3 class="text-2xl font-bold">28</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-dark-800 rounded-lg shadow-md p-4">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 mr-4">
+                                    <i class="fas fa-file-invoice-dollar text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Bookings</p>
+                                    <h3 class="text-2xl font-bold">14</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-dark-800 rounded-lg shadow-md p-4">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-yellow-100 dark:bg-yellow-900 text-yellow-600 dark:text-yellow-400 mr-4">
+                                    <i class="fas fa-users text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Customers</p>
+                                    <h3 class="text-2xl font-bold">36</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Bookings -->
+                    <div class="bg-white dark:bg-dark-800 rounded-lg shadow-md p-6 mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-bold">Recent Bookings</h2>
+                            <a href="#" class="text-primary-light dark:text-primary-dark text-sm font-medium">View All</a>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                <thead class="bg-gray-50 dark:bg-dark-700">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Booking ID</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Customer</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Car</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Dates</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white dark:bg-dark-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">#BK-1001</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">John Smith</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Tesla Model S</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Jul 15 - Jul 18</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200">Confirmed</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                            <a href="#" class="text-primary-light dark:text-primary-dark hover:text-indigo-900 dark:hover:text-indigo-600">View</a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">#BK-1002</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Sarah Johnson</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Range Rover Sport</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Jul 16 - Jul 20</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200">Pending</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                            <a href="#" class="text-primary-light dark:text-primary-dark hover:text-indigo-900 dark:hover:text-indigo-600">View</a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">#BK-1003</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Michael Brown</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Toyota Camry</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Jul 18 - Jul 22</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200">Confirmed</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                            <a href="#" class="text-primary-light dark:text-primary-dark hover:text-indigo-900 dark:hover:text-indigo-600">View</a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Add New Car -->
+                    <div class="bg-white dark:bg-dark-800 rounded-lg shadow-md p-6">
+                        <h2 class="text-xl font-bold mb-4">Add New Car</h2>
+                        <form>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Make & Model</label>
+                                    <input type="text" class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-dark-700 shadow-sm focus:border-primary-light focus:ring-primary-light">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Vehicle Type</label>
+                                    <select class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-dark-700 shadow-sm focus:border-primary-light focus:ring-primary-light">
+                                        <option>Sedan</option>
+                                        <option>SUV</option>
+                                        <option>Luxury</option>
+                                        <option>Sports</option>
+                                        <option>Electric</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Daily Rate ($)</label>
+                                    <input type="number" class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-dark-700 shadow-sm focus:border-primary-light focus:ring-primary-light">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Fuel Type</label>
+                                    <select class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-dark-700 shadow-sm focus:border-primary-light focus:ring-primary-light">
+                                        <option>Petrol</option>
+                                        <option>Diesel</option>
+                                        <option>Electric</option>
+                                        <option>Hybrid</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Transmission</label>
+                                    <select class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-dark-700 shadow-sm focus:border-primary-light focus:ring-primary-light">
+                                        <option>Automatic</option>
+                                        <option>Manual</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Seats</label>
+                                    <input type="number" class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-dark-700 shadow-sm focus:border-primary-light focus:ring-primary-light">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
+                                    <textarea rows="3" class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-dark-700 shadow-sm focus:border-primary-light focus:ring-primary-light"></textarea>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Upload Images</label>
+                                    <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-md">
+                                        <div class="space-y-1 text-center">
+                                            <div class="flex text-sm text-gray-600 dark:text-gray-400">
+                                                <label class="relative cursor-pointer bg-white dark:bg-dark-700 rounded-md font-medium text-primary-light dark:text-primary-dark hover:text-indigo-500 dark:hover:text-indigo-400 focus-within:outline-none">
+                                                    <span>Upload files</span>
+                                                    <input type="file" class="sr-only" multiple>
+                                                </label>
+                                                <p class="pl-1">or drag and drop</p>
+                                            </div>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">PNG, JPG up to 10MB</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-6 flex justify-end">
+                                <button type="button" class="bg-white dark:bg-dark-700 py-2 px-4 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-light">
+                                    Cancel
+                                </button>
+                                <button type="submit" class="ml-3 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-light dark:bg-primary-dark hover:bg-indigo-700 dark:hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-light">
+                                    Add Car
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-dark-800 shadow-inner mt-12">
+        <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">DriveEasy</h3>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm">Your trusted partner for premium car rental services across the country.</p>
+                    <div class="mt-4 flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider mb-4">Company</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm">About Us</a></li>
+                        <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm">Careers</a></li>
+                        <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm">Blog</a></li>
+                        <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm">Press</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider mb-4">Support</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm">Help Center</a></li>
+                        <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm">Contact Us</a></li>
+                        <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm">Privacy Policy</a></li>
+                        <li><a href="#" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider mb-4">Contact</h3>
+                    <ul class="space-y-2">
+                        <li class="text-gray-600 dark:text-gray-400 text-sm flex items-center">
+                            <i class="fas fa-map-marker-alt mr-2"></i> 123 Drive St, Auto City
+                        </li>
+                        <li class="text-gray-600 dark:text-gray-400 text-sm flex items-center">
+                            <i class="fas fa-phone-alt mr-2"></i> (123) 456-7890
+                        </li>
+                        <li class="text-gray-600 dark:text-gray-400 text-sm flex items-center">
+                            <i class="fas fa-envelope mr-2"></i> info@driveeasy.com
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-12 border-t border-gray-200 dark:border-gray-700 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-500 dark:text-gray-400 text-sm">© 2023 DriveEasy. All rights reserved.</p>
+                <div class="mt-4 md:mt-0 flex space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 text-sm">Privacy</a>
+                    <a href="#" class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 text-sm">Terms</a>
+                    <a href="#" class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 text-sm">Sitemap</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle
+        const toggle = document.getElementById('toggle');
+        const html = document.documentElement;
+
+        // Check for saved user preference, if any, on load of the website
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            html.classList.add('dark');
+            toggle.checked = true;
+        } else {
+            html.classList.remove('dark');
+            toggle.checked = false;
+        }
+
+        // Toggle theme on button click
+        toggle.addEventListener('change', function() {
+            if (this.checked) {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuButton.addEventListener('click', function() {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Tab switching between user and admin
+        const userTab = document.getElementById('user-tab');
+        const adminTab = document.getElementById('admin-tab');
+        const mobileUserTab = document.getElementById('mobile-user-tab');
+        const mobileAdminTab = document.getElementById('mobile-admin-tab');
+        const userDashboard = document.getElementById('user-dashboard');
+        const adminDashboard = document.getElementById('admin-dashboard');
+
+        function switchToUser() {
+            userTab.classList.remove('border-transparent', 'text-gray-500', 'dark:text-gray-400', 'hover:border-gray-300', 'hover:text-gray-700', 'dark:hover:text-gray-300');
+            userTab.classList.add('border-primary-light', 'dark:border-primary-dark', 'text-gray-900', 'dark:text-white');
+            
+            adminTab.classList.remove('border-primary-light', 'dark:border-primary-dark', 'text-gray-900', 'dark:text-white');
+            adminTab.classList.add('border-transparent', 'text-gray-500', 'dark:text-gray-400', 'hover:border-gray-300', 'hover:text-gray-700', 'dark:hover:text-gray-300');
+            
+            mobileUserTab.classList.remove('border-transparent', 'text-gray-500', 'dark:text-gray-400', 'hover:bg-gray-50', 'dark:hover:bg-gray-700');
+            mobileUserTab.classList.add('bg-primary-light', 'dark:bg-primary-dark', 'text-white', 'border-primary-light', 'dark:border-primary-dark');
+            
+            mobileAdminTab.classList.remove('bg-primary-light', 'dark:bg-primary-dark', 'text-white', 'border-primary-light', 'dark:border-primary-dark');
+            mobileAdminTab.classList.add('border-transparent', 'text-gray-500', 'dark:text-gray-400', 'hover:bg-gray-50', 'dark:hover:bg-gray-700');
+            
+            userDashboard.classList.remove('hidden');
+            adminDashboard.classList.add('hidden');
+            
+            mobileMenu.classList.add('hidden');
+        }
+
+        function switchToAdmin() {
+            adminTab.classList.remove('border-transparent', 'text-gray-500', 'dark:text-gray-400', 'hover:border-gray-300', 'hover:text-gray-700', 'dark:hover:text-gray-300');
+            adminTab.classList.add('border-primary-light', 'dark:border-primary-dark', 'text-gray-900', 'dark:text-white');
+            
+            userTab.classList.remove('border-primary-light', 'dark:border-primary-dark', 'text-gray-900', 'dark:text-white');
+            userTab.classList.add('border-transparent', 'text-gray-500', 'dark:text-gray-400', 'hover:border-gray-300', 'hover:text-gray-700', 'dark:hover:text-gray-300');
+            
+            mobileAdminTab.classList.remove('border-transparent', 'text-gray-500', 'dark:text-gray-400', 'hover:bg-gray-50', 'dark:hover:bg-gray-700');
+            mobileAdminTab.classList.add('bg-primary-light', 'dark:bg-primary-dark', 'text-white', 'border-primary-light', 'dark:border-primary-dark');
+            
+            mobileUserTab.classList.remove('bg-primary-light', 'dark:bg-primary-dark', 'text-white', 'border-primary-light', 'dark:border-primary-dark');
+            mobileUserTab.classList.add('border-transparent', 'text-gray-500', 'dark:text-gray-400', 'hover:bg-gray-50', 'dark:hover:bg-gray-700');
+            
+            adminDashboard.classList.remove('hidden');
+            userDashboard.classList.add('hidden');
+            
+            mobileMenu.classList.add('hidden');
+        }
+
+        userTab.addEventListener('click', switchToUser);
+        adminTab.addEventListener('click', switchToAdmin);
+        mobileUserTab.addEventListener('click', switchToUser);
+        mobileAdminTab.addEventListener('click', switchToAdmin);
+
+        // Dashboard navigation active state
+        const dashboardNavItems = document.querySelectorAll('.dashboard-nav-item');
+        dashboardNavItems.forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                dashboardNavItems.forEach(i => {
+                    i.classList.remove('active', 'text-gray-900', 'dark:text-white');
+                    i.classList.add('text-gray-500', 'dark:text-gray-400', 'hover:text-gray-900', 'dark:hover:text-white');
+                });
+                this.classList.add('active', 'text-gray-900', 'dark:text-white');
+                this.classList.remove('text-gray-500', 'dark:text-gray-400', 'hover:text-gray-900', 'dark:hover:text-white');
+            });
+        });
+
+        // Rent Now button functionality
+        const rentButtons = document.querySelectorAll('.car-card button');
+        rentButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const carCard = this.closest('.car-card');
+                const carName = carCard.querySelector('h3').textContent;
+                const carPrice = carCard.querySelector('div.text-primary-light').textContent;
+                
+                alert(`You've selected to rent ${carName} for ${carPrice}. Proceeding to booking...`);
+            });
+        });
+    </script>
+</body>
+</html>
